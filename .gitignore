@@ -1,0 +1,15 @@
+# Build output
+app/target/
+*.class
+
+# Live scan output (keep SAMPLE-*.md, ignore generated reports)
+scans/*.txt
+scans/*.json
+
+# Editor / OS
+.idea/
+.vscode/
+.DS_Store
+
+# maven-shade-plugin byproduct
+app/dependency-reduced-pom.xml

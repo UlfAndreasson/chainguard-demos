@@ -1,0 +1,78 @@
+# Chainguard Log4Shell demo - everything runs locally, no Internet needed at demo time.
+#
+# Four builds of the SAME app source. Only the base image and the Log4j version differ:
+#
+#   vulnerable-app  http://localhost:8080  openjdk:8u181 (EOL) + Log4j 2.14.1  -> RCE
+#   upstream-app    http://localhost:8082  current temurin:8  + Log4j 2.17.1  -> safe (honest baseline)
+#   cgbase-app      http://localhost:8083  Chainguard JRE     + Log4j 2.14.1  -> no shell, but lib still vulnerable
+#   hardened-app    http://localhost:8081  Chainguard JRE     + Log4j 2.17.1  -> safe + minimal + 0 CVEs
+#   attacker        internal only          LDAP :1389 / HTTP :8888 / shell :4444
+#
+# Usage:
+#   docker compose up -d --build                 # build & start everything
+#   ./scripts/exploit.sh                         # fire the exploit at the vulnerable app (8080)
+#   ./scripts/exploit.sh http://localhost:8083   # same shot vs CG-base + old log4j
+#   ./scripts/scan.sh                            # CVE comparison across all four
+#   docker compose down                          # tear down
+#
+# Tip: to run only the headline before/after, start a subset:
+#   docker compose up -d --build vulnerable-app hardened-app attacker
+
+services:
+  vulnerable-app:
+    build:
+      context: .
+      dockerfile: vulnerable/Dockerfile
+    image: login-demo:vulnerable
+    container_name: vulnerable-app
+    ports:
+      - "8080:8080"
+    networks:
+      - demo
+
+  hardened-app:
+    build:
+      context: .
+      dockerfile: hardened/Dockerfile
+    image: login-demo:hardened
+    container_name: hardened-app
+    ports:
+      - "8081:8080"
+    networks:
+      - demo
+
+  upstream-app:
+    build:
+      context: .
+      dockerfile: upstream/Dockerfile
+    image: login-demo:upstream
+    container_name: upstream-app
+    ports:
+      - "8082:8080"
+    networks:
+      - demo
+
+  cgbase-app:
+    build:
+      context: .
+      dockerfile: cgbase-oldlog4j/Dockerfile
+    image: login-demo:cgbase-oldlog4j
+    container_name: cgbase-app
+    ports:
+      - "8083:8080"
+    networks:
+      - demo
+
+  attacker:
+    build:
+      context: .
+      dockerfile: attacker/Dockerfile
+    image: log4shell-attacker:latest
+    container_name: attacker
+    # Service name "attacker" is what the JNDI payload resolves to on this network.
+    networks:
+      - demo
+
+networks:
+  demo:
+    driver: bridge
