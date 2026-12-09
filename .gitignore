@@ -1,15 +1,20 @@
-# Build output
-app/target/
-*.class
-
-# Live scan output (keep SAMPLE-*.md, ignore generated reports)
-scans/*.txt
-scans/*.json
-
 # Editor / OS
 .idea/
 .vscode/
 .DS_Store
 
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# --- log4shell-rce ---
+# Build output
+log4shell-rce/app/target/
+*.class
+# Live scan output (keep SAMPLE-*.md, ignore generated reports)
+log4shell-rce/scans/*.txt
+log4shell-rce/scans/*.json
 # maven-shade-plugin byproduct
-app/dependency-reduced-pom.xml
+log4shell-rce/app/dependency-reduced-pom.xml
