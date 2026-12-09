@@ -21,16 +21,20 @@ This is the **headline demo**. Log4Shell (`../log4shell-rce/`) is the 60-second 
 | `REMEDIATION-GATE-RUNBOOK.md` | Full presenter script — Acts, talk tracks, objection handling |
 
 ## Quick start
+Run each environment end-to-end, one at a time — the customer's first, then Chainguard.
+
 ```bash
 cd remediation-gate
-docker build -f Dockerfile.standard   -t demo-app:standard   .
+
+# ── Environment A: the customer's today (python:3.12-slim) ──
+docker build -f Dockerfile.standard -t demo-app:standard .
+grype demo-app:standard                                  # CVE mountain
+./scripts/ci-gate.sh demo-app:standard   ; echo "exit=$?"  # BLOCKED (exit 1)
+
+# ── Environment B: Chainguard (cgr.dev/chainguard/python) ──
 docker build -f Dockerfile.chainguard -t demo-app:chainguard .
-
-grype demo-app:standard                      # CVE mountain
-grype demo-app:chainguard                     # near zero
-
-./scripts/ci-gate.sh demo-app:standard   ; echo "exit=$?"   # BLOCKED (exit 1)
-./scripts/ci-gate.sh demo-app:chainguard ; echo "exit=$?"   # SHIPS (exit 0)
+grype demo-app:chainguard                                # near zero
+./scripts/ci-gate.sh demo-app:chainguard ; echo "exit=$?"  # SHIPS (exit 0)
 ```
 
 ## Requirements
