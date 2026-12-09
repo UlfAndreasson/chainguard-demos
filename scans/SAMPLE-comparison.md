@@ -36,12 +36,25 @@ Log4j is fully patched and there are **zero critical/high** findings. (The base
 image is minimal; any residual low/medium findings are OS-library noise, not an
 exploitable path, and Chainguard publishes fixes continuously.)
 
-## The money slide
+## The four-variant slide
 
-| Image | Base | Log4j | Critical+High | Total CVEs | Log4Shell |
-|-------|------|-------|--------------:|-----------:|-----------|
-| **Before** | `openjdk:8u181` (EOL) | 2.14.1 | **103** | **~408** | **Exploitable → RCE** |
-| **After (Chainguard)** | `cgr.dev/chainguard/jre` | 2.17.1 | **0** | **~8** | **Fails** |
+Variants 1 and 4 below are real captures. Variants 2 and 3 were added later —
+**run `./scripts/scan.sh` live to fill in their numbers**; the direction is
+marked so you know what to expect.
 
-Same application code. The risk lived entirely in the base image and the
-dependency — exactly what Chainguard removes.
+| # | Image | Base | Log4j | Crit+High | Total | Log4Shell in scan |
+|---|-------|------|-------|----------:|------:|-------------------|
+| 1 | `login-demo:vulnerable` | `openjdk:8u181` (EOL) | 2.14.1 | **103** | **~408** | **Yes → live RCE** |
+| 2 | `login-demo:upstream` | `eclipse-temurin:8-jre` | 2.17.1 | _run live_ (OS only) | _run live_ | No |
+| 3 | `login-demo:cgbase-oldlog4j` | `cgr.dev/chainguard/jre` | 2.14.1 | _run live_ (≈ log4j only) | _run live_ | **Yes (lib still vuln)** |
+| 4 | `login-demo:hardened` | `cgr.dev/chainguard/jre` | 2.17.1 | **0** | **~8** | No |
+
+Same application code throughout. Read it as a story, not a single before/after:
+
+- **1 → 2** is what removes the Log4Shell **RCE** — a current base + patched
+  library, no Chainguard involved yet. Be honest about this.
+- **3** shows a hardened **base image** does **not** fix a vulnerable
+  **dependency**: the scanner still flags Log4Shell and the JNDI callout still
+  fires. This is the bridge to Chainguard Libraries + dependency policy.
+- **4** is Chainguard done right: minimal, nonroot, ~0 CVEs **and** patched —
+  less remediation and a smaller standing attack surface, not a one-CVE fix.
