@@ -33,9 +33,9 @@ vulnerable dependency (3). That's the bridge from Containers to Libraries and
 policy.*
 
 > **Be honest about variant 2.** A team that simply keeps its base image and
-> dependencies current already closes the RCE. If your pitch is "Chainguard
-> stopped Log4Shell," a Chainguard SE will push back. The real story is standing
-> risk, attack surface, remediation load and supply-chain trust — not one CVE.
+> dependencies current already closes the RCE. The pitch isn't "Chainguard
+> stopped Log4Shell," but the real story is standing risk, attack surface,
+> remediation load and supply-chain trust — not one CVE.
 
 ---
 
